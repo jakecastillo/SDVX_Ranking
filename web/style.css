@@ -6,7 +6,7 @@
 .missing-player-link:hover{color:#4f326f}
 @media(max-width:600px){.result-line{padding-right:10px}}
 /* Keep the logo column aligned across ranking pages and searches. */
-.ranking .table-wrap{overflow-x:auto}
+.ranking .table-wrap,.league .table-wrap{overflow-x:auto}
 .rank-table{table-layout:fixed;min-width:440px}
 .rank-table th:first-child{width:13%}
 .rank-table th:nth-child(2){width:24%}
@@ -53,3 +53,7 @@
 .bar{display:block;height:100%;border-radius:0 2px 2px 0;transform-origin:left center}
 .bar-count{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){#distribution-table.chart-mode .chart-bar-layer{right:8px}#distribution-table .chart-heading{padding-right:8px}}
+
+/* Pro League panel sits under the distribution panel. */
+.side{display:grid;gap:28px;min-width:0}
+.league-error{margin:0;padding:30px 18px;text-align:center;color:var(--muted)}

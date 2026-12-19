@@ -19,6 +19,37 @@ function pager(total) {
   for(let n=Math.max(0,Math.min(page-2,count-5));n<Math.min(count,Math.max(5,page+3));n++)add(String(n+1),n);
   add('›',page+1,page===count-1);add('»',count-1,page===count-1);
 }
+function playerRow(r) {
+  const tr=document.createElement('tr');
+  if(r.rank<=3)tr.className='podium';
+  cell(tr,fmt(r.rank));cell(tr,r.id);
+  const name=cell(tr,'');
+  const profile=document.createElement('a');
+  profile.className='profile-link';
+  profile.href=`https://p.eagate.573.jp/game/sdvx/vii/playdata/rival/profile.html?rival_id=${encodeURIComponent(r.id)}`;
+  profile.target='_blank';
+  profile.rel='noopener noreferrer';
+  profile.textContent=r.name;
+  profile.setAttribute('aria-label',`${r.name} (${r.id}) — Open profile in a new tab`);
+  name.append(profile);
+  const team=cell(tr,'');
+  team.className='team-logo';
+  if(r.team){
+    const logo=document.createElement('img');
+    logo.src=`./img/bpl/${r.team}.png`;
+    logo.alt=`BPL team: ${r.team}`;
+    logo.loading='lazy';
+    team.append(logo);
+  }
+  const volforce=cell(tr,(r.vf/1000).toFixed(3).padStart(6,'0'));
+  const tier=meta.tiers.find(t=>r.vf>=t.min&&r.vf<t.max);
+  if(tier)volforce.style.color=tier.color;
+  return tr;
+}
+async function league() {
+  try{$('league-rows').replaceChildren(...(await json('./league.json')).map(playerRow));}
+  catch(e){const p=document.createElement('p');p.className='league-error';p.textContent=e.message;$('league-table').replaceChildren(p);}
+}
 async function render() {
   const token=++generation;const total=matches===null?meta.total:matches.length;
   $('status').textContent='Loading…';$('rows').replaceChildren();$('pagination').replaceChildren();$('empty').hidden=true;
@@ -29,33 +60,7 @@ async function render() {
     }
     if(token!==generation)return;
     const fragment=document.createDocumentFragment();
-    for(const r of rows){
-      const tr=document.createElement('tr');
-      if(r.rank<=3)tr.className='podium';
-      cell(tr,fmt(r.rank));cell(tr,r.id);
-      const name=cell(tr,'');
-      const profile=document.createElement('a');
-      profile.className='profile-link';
-      profile.href=`https://p.eagate.573.jp/game/sdvx/vii/playdata/rival/profile.html?rival_id=${encodeURIComponent(r.id)}`;
-      profile.target='_blank';
-      profile.rel='noopener noreferrer';
-      profile.textContent=r.name;
-      profile.setAttribute('aria-label',`${r.name} (${r.id}) — Open profile in a new tab`);
-      name.append(profile);
-      const team=cell(tr,'');
-      team.className='team-logo';
-      if(r.team){
-        const logo=document.createElement('img');
-        logo.src=`./img/bpl/${r.team}.png`;
-        logo.alt=`BPL team: ${r.team}`;
-        logo.loading='lazy';
-        team.append(logo);
-      }
-      const volforce=cell(tr,(r.vf/1000).toFixed(3).padStart(6,'0'));
-      const tier=meta.tiers.find(t=>r.vf>=t.min&&r.vf<t.max);
-      if(tier)volforce.style.color=tier.color;
-      fragment.append(tr);
-    }
+    for(const r of rows)fragment.append(playerRow(r));
     $('rows').replaceChildren(fragment);$('empty').hidden=total!==0;
     $('status').textContent=`${query ? `“${query}”` : 'All players'} · ${fmt(total)} results${total?` · ${fmt(page*100+1)}–${fmt(Math.min((page+1)*100,total))}`:''}`;pager(total);
   }catch(e){if(token===generation)$('status').textContent=e.message;}
@@ -112,4 +117,4 @@ for(const id of ['numbers','bars'])$(id).addEventListener('click',()=>{
     for(const bar of table.querySelectorAll('.bar'))bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:450,easing:'ease-out'});
   }
 });
-try{meta=await json('./meta.json');$('total').textContent=fmt(meta.total);$('updated').textContent=`Last update ${meta.date}`;distribution();$('search-form').addEventListener('submit',search);$('reset').addEventListener('click',()=>{$('query').value='';search();});await render();}catch(e){$('status').textContent=e.message;}
+try{meta=await json('./meta.json');$('total').textContent=fmt(meta.total);$('updated').textContent=`Last update ${meta.date}`;distribution();league();$('search-form').addEventListener('submit',search);$('reset').addEventListener('click',()=>{$('query').value='';search();});await render();}catch(e){$('status').textContent=e.message;}
